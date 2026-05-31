@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIM ব্যবস্থাপনা - Shamim Enterprise</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1117; color: #e8eaf0; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg,#1a1f2e,#0f1117); border-bottom: 1px solid #2a2f3e; padding: 14px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .logo { width: 38px; height: 38px; background: linear-gradient(135deg,#4f8ef7,#a855f7); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .header-title { font-weight: 700; font-size: 17px; }
+  .header-sub { font-size: 11px; color: #6b7280; }
+  .back-btn { margin-left: auto; background: #1e2433; border: 1px solid #2a2f3e; color: #9ca3af; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+
+  .container { max-width: 620px; margin: 0 auto; padding: 18px 14px; }
+
+  .toast { position: fixed; top: 68px; right: 14px; padding: 10px 18px; border-radius: 10px; font-size: 14px; z-index: 999; display: none; box-shadow: 0 4px 20px rgba(0,0,0,.4); max-width: 300px; }
+  .toast.success { background: #14532d; border: 1px solid #16a34a; color: #fff; }
+  .toast.error   { background: #7f1d1d; border: 1px solid #dc2626; color: #fff; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #1a1f2e; border-radius: 12px; padding: 6px; border: 1px solid #2a2f3e; }
+  .tab { flex: 1; padding: 9px; border-radius: 8px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; font-family: inherit; background: transparent; color: #6b7280; transition: all .2s; }
+  .tab.active { background: #3b82f6; color: #fff; }
+
+  .card { background: #1a1f2e; border: 1px solid #2a2f3e; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .card-title { font-size: 13px; color: #9ca3af; font-weight: 600; margin-bottom: 12px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: #1a1f2e; border: 1px solid #2a2f3e; border-radius: 12px; padding: 14px; text-align: center; }
+  .stat-icon { font-size: 20px; margin-bottom: 4px; }
+  .stat-val  { font-size: 22px; font-weight: 700; color: #4f8ef7; }
+  .stat-lbl  { font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+  input, select { width: 100%; background: #0f1117; border: 1px solid #2a2f3e; color: #e8eaf0; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; margin-bottom: 8px; font-family: inherit; }
+  input::placeholder { color: #4b5563; }
+  .btn { border: none; color: #fff; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .btn-blue  { background: #3b82f6; }
+  .btn-green { background: #16a34a; width: 100%; }
+  .btn-red   { background: #dc2626; }
+  .btn-gray  { background: #374151; }
+  .btn-row   { display: flex; gap: 8px; }
+  .field-label { font-size: 12px; color: #9ca3af; margin-bottom: 3px; font-weight: 600; }
+
+  .progress-wrap { margin-top: 14px; }
+  .progress-top  { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-bottom: 5px; }
+  .progress-bg   { background: #0f1117; border-radius: 6px; height: 8px; overflow: hidden; }
+  .progress-bar  { height: 100%; border-radius: 6px; transition: width .4s; }
+  .warn { font-size: 11px; color: #ef4444; margin-top: 4px; }
+
+  .cust-card  { background: linear-gradient(135deg,#1e2b45,#1a1f2e); border: 1px solid #3b4a6b; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .cust-row   { display: flex; align-items: center; gap: 12px; }
+  .cust-avatar{ width: 48px; height: 48px; background: linear-gradient(135deg,#4f8ef7,#a855f7); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+
+  .sim-item  { background: #1a1f2e; border: 1px solid #2a2f3e; border-radius: 12px; padding: 13px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+  .sim-dot   { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .sim-info  { flex: 1; min-width: 0; }
+  .sim-num   { font-weight: 600; font-size: 15px; }
+  .sim-meta  { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .sim-buyer { font-size: 11px; color: #a78bfa; margin-top: 3px; background: #1e1a2e; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+  .sell-btn  { background: #7f1d1d; border: 1px solid #dc2626; color: #fca5a5; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+  .sold-item { opacity: .65; }
+  .sold-tag  { background: #1e2433; color: #6b7280; padding: 4px 10px; border-radius: 6px; font-size: 11px; flex-shrink: 0; }
+  .sec-title { font-size: 13px; color: #9ca3af; font-weight: 600; margin-bottom: 10px; margin-top: 4px; }
+  .empty-msg { color: #4b5563; font-size: 13px; text-align: center; padding: 20px; }
+
+  .hist-item { background: #1a1f2e; border: 1px solid #2a2f3e; border-radius: 12px; padding: 14px; margin-bottom: 8px; }
+  .hist-top  { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .hist-sim  { font-weight: 700; font-size: 15px; }
+  .hist-date { font-size: 11px; color: #6b7280; }
+  .hist-row  { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .badge        { padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .badge-op     { background: #1e2b3a; color: #60a5fa; }
+  .badge-seller { background: #1a2e1a; color: #4ade80; }
+  .badge-buyer  { background: #2e1a2e; color: #c084fc; }
+  .badge-price  { background: #2e2a1a; color: #fbbf24; }
+  .badge-profit { background: #1a2e1a; color: #34d399; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #1a1f2e; border: 1px solid #374151; border-radius: 16px; padding: 22px; width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto; }
+  .modal-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .modal-sub   { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">📱</div>
+  <div>
+    <div class="header-title">SIM ব্যবস্থাপনা</div>
+    <div class="header-sub">Shamim Enterprise</div>
+  </div>
+  <button class="back-btn" id="backBtn" onclick="goHome()" style="display:none">← ফিরে</button>
+</div>
+
+<div id="toast" class="toast"></div>
+<div class="container">
+
+  <!-- HOME PAGE -->
+  <div id="pageHome" class="page active">
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-val" id="statCust">0</div><div class="stat-lbl">Customer</div></div>
+      <div class="stat-card"><div class="stat-icon">📶</div><div class="stat-val" id="statActive">0</div><div class="stat-lbl">Active SIM</div></div>
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val" id="statSold">0</div><div class="stat-lbl">বিক্রীত</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('tabSearch',this)">🔍 খুঁজুন</button>
+      <button class="tab" onclick="switchTab('tabAdd',this)">➕ নতুন</button>
+      <button class="tab" onclick="switchTab('tabHistory',this)">📋 History</button>
+    </div>
+
+    <!-- Search -->
+    <div id="tabSearch" class="view active">
+      <div class="card">
+        <div class="card-title">NID দিয়ে Customer খুঁজুন</div>
+        <div class="btn-row">
+          <input type="text" id="searchNID" placeholder="NID নম্বর লিখুন..." onkeydown="if(event.key==='Enter')searchCustomer()" style="margin:0">
+          <button class="btn btn-blue" onclick="searchCustomer()">খুঁজুন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Customer -->
+    <div id="tabAdd" class="view">
+      <div class="card">
+        <div class="card-title">👤 নতুন Customer যোগ করুন</div>
+        <div class="field-label">NID নম্বর *</div>
+        <input type="text" id="newNID" placeholder="NID নম্বর লিখুন">
+        <div class="field-label">গ্রাহকের নাম *</div>
+        <input type="text" id="newName" placeholder="গ্রাহকের নাম লিখুন">
+        <div class="field-label">ফোন নম্বর (ঐচ্ছিক)</div>
+        <input type="text" id="newPhone" placeholder="01X-XXXXXXXX">
+        <button class="btn btn-green" onclick="addCustomer()" style="margin-top:4px">Customer যোগ করুন ✓</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div id="tabHistory" class="view">
+      <div class="card-title" style="padding:0 4px 10px">📋 সকল বিক্রয় ইতিহাস</div>
+      <div id="historyList"></div>
+    </div>
+
+  </div>
+
+  <!-- CUSTOMER PAGE -->
+  <div id="pageCustomer" class="page">
+    <div id="custCard"></div>
+    <div id="addSimSection"></div>
+    <div id="activeSimSection"></div>
+    <div id="soldSimSection"></div>
+  </div>
+
+</div>
+
+<!-- Sell Modal -->
+<div class="modal-bg" id="sellModal">
+  <div class="modal">
+    <div class="modal-title">💰 SIM বিক্রয়</div>
+    <div class="modal-sub" id="sellModalSub"></div>
+
+    <div class="field-label">বিক্রয় মূল্য (টাকা) *</div>
+    <input type="number" id="sellPrice" placeholder="যেমন: 250">
+    <div class="field-label">ক্রেতার NID নম্বর *</div>
+    <input type="text" id="buyerNID" placeholder="ক্রেতার NID নম্বর">
+    <div class="field-label">ক্রেতার নাম *</div>
+    <input type="text" id="buyerName" placeholder="ক্রেতার নাম">
+    <div class="field-label">ক্রেতার ফোন (ঐচ্ছিক)</div>
+    <input type="text" id="buyerPhone" placeholder="01X-XXXXXXXX" style="margin-bottom:14px">
+
+    <div class="btn-row">
+      <button class="btn btn-gray" style="flex:1" onclick="closeSell()">বাতিল</button>
+      <button class="btn btn-red"  style="flex:1" onclick="confirmSell()">বিক্রয় নিশ্চিত ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'simapp_v2';
+const MAX = 10;
+const OPC = { Grameenphone:'#009A44', Robi:'#E4002B', Banglalink:'#F47920', Teletalk:'#005BAC', Airtel:'#ED1C24' };
+let db = {}, currentNID = null, sellTarget = null;
+
+function load() { try { db = JSON.parse(localStorage.getItem(DB_KEY)||'{}'); } catch { db={}; } }
+function save() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id === 'tabHistory') renderHistory();
+}
+
+function updateStats() {
+  document.getElementById('statCust').textContent = Object.keys(db).length;
+  const sims = Object.values(db).flatMap(c => c.sims);
+  document.getElementById('statActive').textContent = sims.filter(s => s.status==='active').length;
+  document.getElementById('statSold').textContent   = sims.filter(s => s.status==='sold').length;
+}
+
+function goHome() {
+  document.getElementById('pageHome').classList.add('active');
+  document.getElementById('pageCustomer').classList.remove('active');
+  document.getElementById('backBtn').style.display = 'none';
+  currentNID = null; updateStats();
+}
+
+function showCustomer(nid) {
+  currentNID = nid;
+  document.getElementById('pageHome').classList.remove('active');
+  document.getElementById('pageCustomer').classList.add('active');
+  document.getElementById('backBtn').style.display = 'block';
+  renderCustomer();
+}
+
+function searchCustomer() {
+  const nid = document.getElementById('searchNID').value.trim();
+  if(!nid) return toast('NID লিখুন', 'error');
+  if(!db[nid]) return toast('এই NID দিয়ে কোনো Customer নেই', 'error');
+  showCustomer(nid);
+}
+
+function addCustomer() {
+  const nid   = document.getElementById('newNID').value.trim();
+  const name  = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  if(!nid || !name) return toast('NID ও নাম লিখুন', 'error');
+  if(db[nid]) return toast('এই NID ইতিমধ্যে আছে', 'error');
+  db[nid] = { name, phone, sims:[] };
+  save();
+  ['newNID','newName','newPhone'].forEach(id => document.getElementById(id).value = '');
+  toast(`${name} যোগ করা হয়েছে ✓`);
+  showCustomer(nid);
+}
+
+function renderCustomer() {
+  const c      = db[currentNID];
+  const active = c.sims.filter(s => s.status==='active');
+  const sold   = c.sims.filter(s => s.status==='sold');
+  const pct    = (active.length / MAX) * 100;
+  const full   = active.length >= MAX;
+
+  document.getElementById('custCard').innerHTML = `
+    <div class="cust-card">
+      <div class="cust-row">
+        <div class="cust-avatar">👤</div>
+        <div>
+          <div style="font-weight:700;font-size:18px">${c.name}</div>
+          <div style="font-size:12px;color:#6b7280">NID: ${currentNID}</div>
+          ${c.phone ? `<div style="font-size:12px;color:#6b7280">📞 ${c.phone}</div>` : ''}
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>SIM সীমা</span>
+          <span style="font-weight:700;color:${full?'#ef4444':'#4f8ef7'}">${active.length} / ${MAX}</span>
+        </div>
+        <div class="progress-bg">
+          <div class="progress-bar" style="width:${pct}%;background:${full?'linear-gradient(90deg,#ef4444,#dc2626)':'linear-gradient(90deg,#4f8ef7,#a855f7)'}"></div>
+        </div>
+        ${full ? '<div class="warn">⚠️ সীমা পূর্ণ — বিক্রয় করলে আবার যোগ করতে পারবেন</div>' : ''}
+      </div>
+    </div>`;
+
+  document.getElementById('addSimSection').innerHTML = active.length < MAX ? `
+    <div class="card">
+      <div class="card-title">📱 নতুন SIM যোগ করুন</div>
+      <div class="field-label">SIM নম্বর *</div>
+      <input type="text" id="simNum" placeholder="01X-XXXXXXXX">
+      <div class="field-label">অপারেটর</div>
+      <select id="simOp">
+        <option>Grameenphone</option>
+        <option>Robi</option>
+        <option>Banglalink</option>
+        <option>Teletalk</option>
+        <option>Airtel</option>
+      </select>
+      <div class="field-label">ক্রয় মূল্য (টাকা)</div>
+      <input type="number" id="simBuy" placeholder="ক্রয় মূল্য">
+      <div class="field-label">নোট (ঐচ্ছিক)</div>
+      <input type="text" id="simNote" placeholder="নোট লিখুন">
+      <button class="btn btn-green" onclick="addSim()" style="margin-top:4px">SIM যোগ করুন ✓</button>
+    </div>` : '';
+
+  // Active SIMs
+  let aHtml = `<div class="sec-title">📶 Active SIM (${active.length})</div>`;
+  if(!active.length) aHtml += `<div class="empty-msg">কোনো Active SIM নেই</div>`;
+  active.forEach(s => {
+    aHtml += `<div class="sim-item">
+      <div class="sim-dot" style="background:${OPC[s.operator]||'#4f8ef7'}"></div>
+      <div class="sim-info">
+        <div class="sim-num">${s.number}</div>
+        <div class="sim-meta">${s.operator} • ক্রয়: ৳${s.buyPrice} • ${s.addedAt}</div>
+        ${s.note ? `<div class="sim-meta">${s.note}</div>` : ''}
+      </div>
+      <button class="sell-btn" onclick="openSell('${s.id}')">বিক্রয়</button>
+    </div>`;
+  });
+  document.getElementById('activeSimSection').innerHTML = aHtml;
+
+  // Sold SIMs
+  let sHtml = '';
+  if(sold.length) {
+    sHtml = `<div class="sec-title" style="margin-top:16px">🏷️ বিক্রীত SIM (${sold.length})</div>`;
+    sold.forEach(s => {
+      sHtml += `<div class="sim-item sold-item">
+        <div class="sim-dot" style="background:#374151"></div>
+        <div class="sim-info">
+          <div class="sim-num" style="text-decoration:line-through;color:#6b7280">${s.number}</div>
+          <div class="sim-meta">${s.operator} • ক্রয়: ৳${s.buyPrice} → বিক্রয়: ৳${s.sellPrice||'-'}</div>
+          ${s.buyerNID ? `<div class="sim-buyer">ক্রেতা: ${s.buyerName||''} — NID: ${s.buyerNID}${s.buyerPhone?' 📞'+s.buyerPhone:''}</div>` : ''}
+          <div class="sim-meta">তারিখ: ${s.soldAt}</div>
+        </div>
+        <div class="sold-tag">SOLD</div>
+      </div>`;
+    });
+  }
+  document.getElementById('soldSimSection').innerHTML = sHtml;
+}
+
+function addSim() {
+  const number   = document.getElementById('simNum').value.trim();
+  const operator = document.getElementById('simOp').value;
+  const buyPrice = document.getElementById('simBuy').value || '0';
+  const note     = document.getElementById('simNote').value.trim();
+  if(!number) return toast('SIM নম্বর লিখুন', 'error');
+  const allNums = Object.values(db).flatMap(c => c.sims.map(s => s.number));
+  if(allNums.includes(number)) return toast('এই SIM নম্বর আগেই আছে', 'error');
+  if(db[currentNID].sims.filter(s => s.status==='active').length >= MAX) return toast('সীমা পূর্ণ', 'error');
+  db[currentNID].sims.push({
+    id: Date.now().toString(), number, operator, buyPrice, note,
+    status: 'active', addedAt: new Date().toLocaleDateString('bn-BD'),
+    soldAt: null, sellPrice: null, buyerNID: null, buyerName: null, buyerPhone: null
+  });
+  save(); toast('SIM যোগ করা হয়েছে ✓'); renderCustomer();
+}
+
+function openSell(id) {
+  sellTarget = id;
+  const s = db[currentNID].sims.find(x => x.id === id);
+  document.getElementById('sellModalSub').textContent = `${s.number} (${s.operator}) — ক্রয়: ৳${s.buyPrice}`;
+  ['sellPrice','buyerNID','buyerName','buyerPhone'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('sellModal').classList.add('open');
+}
+
+function closeSell() {
+  document.getElementById('sellModal').classList.remove('open');
+  sellTarget = null;
+}
+
+function confirmSell() {
+  const price  = document.getElementById('sellPrice').value.trim();
+  const bNID   = document.getElementById('buyerNID').value.trim();
+  const bName  = document.getElementById('buyerName').value.trim();
+  const bPhone = document.getElementById('buyerPhone').value.trim();
+  if(!price) return toast('বিক্রয় মূল্য লিখুন', 'error');
+  if(!bNID)  return toast('ক্রেতার NID লিখুন', 'error');
+  if(!bName) return toast('ক্রেতার নাম লিখুন', 'error');
+  const sim = db[currentNID].sims.find(s => s.id === sellTarget);
+  Object.assign(sim, {
+    status: 'sold', sellPrice: price,
+    soldAt: new Date().toLocaleDateString('bn-BD'),
+    buyerNID: bNID, buyerName: bName, buyerPhone: bPhone
+  });
+  save(); closeSell(); toast('বিক্রয় সম্পন্ন হয়েছে ✓'); renderCustomer();
+}
+
+function renderHistory() {
+  const all = [];
+  Object.entries(db).forEach(([nid,c]) => {
+    c.sims.filter(s => s.status==='sold').forEach(s => all.push({...s, sellerNID:nid, sellerName:c.name}));
+  });
+  all.sort((a,b) => b.id - a.id);
+  const el = document.getElementById('historyList');
+  if(!all.length) { el.innerHTML = `<div class="empty-msg">এখনো কোনো বিক্রয় নেই</div>`; return; }
+  el.innerHTML = all.map(s => {
+    const profit = (s.sellPrice && s.buyPrice) ? parseInt(s.sellPrice) - parseInt(s.buyPrice) : null;
+    return `<div class="hist-item">
+      <div class="hist-top">
+        <div class="hist-sim">📱 ${s.number}</div>
+        <div class="hist-date">${s.soldAt}</div>
+      </div>
+      <div class="hist-row">
+        <span class="badge badge-op">${s.operator}</span>
+        <span class="badge badge-seller">বিক্রেতা NID: ${s.sellerNID}</span>
+        ${s.buyerNID ? `<span class="badge badge-buyer">ক্রেতা NID: ${s.buyerNID}</span>` : ''}
+      </div>
+      <div class="hist-row" style="margin-top:5px">
+        ${s.buyerName  ? `<span class="badge" style="background:#1e2433;color:#e5e7eb">👤 ${s.buyerName}</span>` : ''}
+        ${s.buyerPhone ? `<span class="badge" style="background:#1e2433;color:#e5e7eb">📞 ${s.buyerPhone}</span>` : ''}
+        <span class="badge badge-price">ক্রয়: ৳${s.buyPrice} → বিক্রয়: ৳${s.sellPrice}</span>
+        ${profit !== null ? `<span class="badge badge-profit">লাভ: ৳${profit}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+load(); updateStats();
+</script>
+</body>
+</html>
